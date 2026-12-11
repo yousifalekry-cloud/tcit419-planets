@@ -177,21 +177,36 @@
         missed.appendChild(U.el("li", "", (S.units && S.units[a.unit]) || a.unit));
       });
       /* gap-line */
-      var PU = {"1": ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10"], "2": ["U6", "U7", "U8", "U9", "U10"], "3": []};
-      var mine = PU[p.n] || [], inPath = [], other = [];
-      state.answers.forEach(function (a) { if (!a.ok) { (mine.indexOf(a.unit) >= 0 ? inPath : other).push(a.q + 1); } });
+      var PU = {"1": ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10"], "2": ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10"], "3": []};
+      var mine = PU[p.n] || [], inPath = [], other = [], wrongU = [];
+      state.answers.forEach(function (a) {
+        if (a.ok) return;
+        if (wrongU.indexOf(a.unit) < 0) wrongU.push(a.unit);
+        (mine.indexOf(a.unit) >= 0 ? inPath : other).push(a.q + 1);
+      });
+      try { localStorage.setItem("pretest-last", JSON.stringify({ score: score, path: p.n, wrong: wrongU })); } catch (e) { /* storage blocked */ }
       var gl = $("r-gap");
+      var chipRow = function (nums) {
+        var c = U.el("span", "chips");
+        nums.forEach(function (n) { c.appendChild(U.el("span", "chip" + (n >= 15 ? " hard" : ""), String(n))); });
+        return c;
+      };
       if (gl) {
         gl.innerHTML = "";
         if (score > 75) {
-          gl.appendChild(U.el("b", "", "لا فاقد لديك! أخطاؤك قليلة، فانطلق إلى المحتوى الإثرائي في محطة العمالقة."));
+          var all = inPath.concat(other);
+          if (all.length) {
+            gl.appendChild(U.el("b", "", "أخطأت في سؤال قليل (" + all.length + "):"));
+            gl.appendChild(chipRow(all));
+            gl.appendChild(U.el("small", "", "راجِعه سريعًا في «قبل الانطلاق» بصفحة محطة العمالقة: اضغط رقمه فتضيء الجملة التي تقرؤها، ثم انطلق إلى الإثراء."));
+          } else {
+            gl.appendChild(U.el("b", "", "لا فاقد لديك! أجبت عن كل الأسئلة، فانطلق إلى المحتوى الإثرائي في محطة العمالقة."));
+          }
           gl.hidden = false;
         } else if (inPath.length || other.length) {
           if (inPath.length) {
             gl.appendChild(U.el("b", "", "أسئلة أخطأت فيها (" + inPath.length + "):"));
-            var chips = U.el("span", "chips");
-            inPath.forEach(function (n) { chips.appendChild(U.el("span", "chip" + (n >= 15 ? " hard" : ""), String(n))); });
-            gl.appendChild(chips);
+            gl.appendChild(chipRow(inPath));
             gl.appendChild(U.el("small", "", "هذا فاقدك التعليمي: اضغط هذه الأرقام في جدول «فاقدي التعليمي» في صفحة مسارك بالكتاب، فتضيء المهارات التي ستتدرّب عليها في النشاط، ثم حلّ تقييم المحطة لتصحّح أخطاءك."));
           }
           if (other.length) {
@@ -215,6 +230,41 @@
       $("r-book-sub").textContent = set.back ? "«" + set.back + "»" : "";
       $("r-book").onclick = function () { U.backToBook(set.back || "الكتاب"); };
       state.answers.forEach(function (a) { if (!a.ok) missed.appendChild(U.el("li", "", set.questions[a.q].stem)); });
+      /* gap-line */
+      var AQ = {"path1": [["U1", "U4"], ["U2", "U7"], ["U3", "U9"], ["U5"], ["U6", "U8"], ["U10"]], "path2": [["U6"], ["U7"], ["U8"], ["U9"], ["U10"]], "path3": [["E1"], ["E2"], ["E3"], ["E4"], ["E2"]]}, RT = {"path1": ["المستوى 1: المضيء والعاكس", "المستوى 2: القمر يدور حول الأرض", "المستوى 3: يوم وشهر وسنة", "المستوى 4: البعيد يبدو صغيرًا", "المستوى 5: الأقرب أولًا", "المستوى 6: الحلقة الصغيرة والكبيرة"], "path2": ["اللوحة 1: عربات القطار", "اللوحة 2: ضوء القمر", "اللوحة 3: من الأقرب؟", "اللوحة 4: ساعة المحطة", "اللوحة 5: مسار القطار"], "path3": ["بطاقات الكواكب في المرصد: صخري أم غازي", "بطاقات الكواكب في المرصد: صخري أم غازي", "ابحث عن أكبر كوكب في المرصد", "ابحث عن صاحب الحلقات في المرصد", "جدول «عربة الصخر وعربة الغاز»"]}, NEED = {"path1": 5, "path2": 4, "path3": 4};
+      var gl2 = $("r-gap");
+      if (gl2 && AQ[set.id]) {
+        gl2.innerHTML = "";
+        var need = NEED[set.id], ok = right >= need;
+        gl2.appendChild(U.el("b", ok ? "pass" : "notyet", ok
+          ? "✓ أتقنت المحطة: " + right + " من " + total + " (الشرط " + need + " من " + total + "). انطلق إلى واجهة الهدف!"
+          : "لم تتقن بعد: " + right + " من " + total + "، والشرط " + need + " من " + total + "."));
+        var redo = [];
+        state.answers.forEach(function (a) { if (!a.ok) { var r = RT[set.id][a.q]; if (r && redo.indexOf(r) < 0) redo.push(r); } });
+        if (redo.length) {
+          gl2.appendChild(U.el("small", "", "أعِد من النشاط: " + redo.join("، ") + "، ثم حلّ التقييم من جديد."));
+        }
+        var pre = null;
+        try { pre = JSON.parse(localStorage.getItem("pretest-last") || "null"); } catch (e) { pre = null; }
+        if (pre && typeof pre.score === "number") {
+          var card = U.el("span", "beforeafter");
+          var b1 = U.el("span", "ba"); b1.appendChild(U.el("small", "", "قبل: الاختبار القبلي")); b1.appendChild(U.el("strong", "", pre.score + " من 100"));
+          var b2 = U.el("span", "ba now"); b2.appendChild(U.el("small", "", "بعد: تقييم المحطة")); b2.appendChild(U.el("strong", "", Math.round(100 * right / total) + " من 100"));
+          card.appendChild(b1); card.appendChild(U.el("span", "arrow", "←")); card.appendChild(b2);
+          gl2.appendChild(card);
+          var fixed = [];
+          state.answers.forEach(function (a) {
+            if (!a.ok) return;
+            (AQ[set.id][a.q] || []).forEach(function (u) {
+              if ((pre.wrong || []).indexOf(u) >= 0 && fixed.indexOf(u) < 0) fixed.push(u);
+            });
+          });
+          if (fixed.length) {
+            gl2.appendChild(U.el("small", "fixed", "صحّحت أخطاءك في: " + fixed.map(function (u) { return (S.units && S.units[u]) || u; }).join("، ") + " ✓"));
+          }
+        }
+        gl2.hidden = false;
+      }
       if (frac >= 0.6) U.confetti();
     }
     $("r-teacher").hidden = !missed.children.length;
