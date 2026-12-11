@@ -176,6 +176,30 @@
         seen[a.unit] = true;
         missed.appendChild(U.el("li", "", (S.units && S.units[a.unit]) || a.unit));
       });
+      /* gap-line */
+      var PU = {"1": ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "U8", "U9", "U10"], "2": ["U6", "U7", "U8", "U9", "U10"], "3": []};
+      var mine = PU[p.n] || [], inPath = [], other = [];
+      state.answers.forEach(function (a) { if (!a.ok) { (mine.indexOf(a.unit) >= 0 ? inPath : other).push(a.q + 1); } });
+      var gl = $("r-gap");
+      if (gl) {
+        gl.innerHTML = "";
+        if (score > 75) {
+          gl.appendChild(U.el("b", "", "لا فاقد لديك! أخطاؤك قليلة، فانطلق إلى المحتوى الإثرائي في محطة العمالقة."));
+          gl.hidden = false;
+        } else if (inPath.length || other.length) {
+          if (inPath.length) {
+            gl.appendChild(U.el("b", "", "أسئلة أخطأت فيها (" + inPath.length + "):"));
+            var chips = U.el("span", "chips");
+            inPath.forEach(function (n) { chips.appendChild(U.el("span", "chip" + (n >= 15 ? " hard" : ""), String(n))); });
+            gl.appendChild(chips);
+            gl.appendChild(U.el("small", "", "هذا فاقدك التعليمي: اضغط هذه الأرقام في جدول «فاقدي التعليمي» في صفحة مسارك بالكتاب، فتضيء المهارات التي ستتدرّب عليها في النشاط، ثم حلّ تقييم المحطة لتصحّح أخطاءك."));
+          }
+          if (other.length) {
+            gl.appendChild(U.el("small", "other", "أخطأت أيضًا في " + other.join("، ") + ": راجعها مع معلمك في «محطة الانطلاق»."));
+          }
+          gl.hidden = false;
+        } else { gl.hidden = true; }
+      }
       if (score > 75) U.confetti();
     } else {
       ring(right, total);

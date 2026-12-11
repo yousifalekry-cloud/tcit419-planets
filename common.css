@@ -227,3 +227,12 @@ details.teacher ul { margin: 8px 0 0; padding-inline-start: 22px; font-size: 16p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* gap-line */
+.gapline { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-radius: 0.8rem; background: #FFF7ED; border: 2px dashed #FB923C; color: #7C2D12; text-align: start; }
+.gapline b { display: block; margin-bottom: 0.3rem; }
+.gapline .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 0.4rem; }
+.gapline .chip { min-width: 2.2rem; padding: 0.15rem 0.5rem; border-radius: 0.6rem; background: #fff; border: 2px solid #94A3B8; font-weight: 700; text-align: center; color: #1E293B; }
+.gapline .chip.hard { border-color: #DC2626; color: #B91C1C; }
+.gapline small { display: block; line-height: 1.7; }
+.gapline small.other { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed #FDBA74; color: #57534E; }
