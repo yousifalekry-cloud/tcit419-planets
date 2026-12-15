@@ -14,6 +14,7 @@
   U.muteButton($("mute"));
   if (!P) { $("intro").hidden = true; $("missing").hidden = false; return; }
   var A = P.activity, LV = A.levels, total = LV.length;
+  window.GAME_LEVELS = LV; /* journey hook */
   var KIND = { choose: "اختر", sort: "صنّف", order: "رتّب" };
   var state = { lv: 0, stars: [], miss: 0, done: 0, need: 1, sel: null };
   window.GAME = state; // for testing in the browser console
@@ -113,6 +114,7 @@
   }
   function nope(el, msg) {
     state.miss += 1; U.sfx.wrong(); say(msg, "bad");
+    document.dispatchEvent(new CustomEvent("lv-miss"));
     el.classList.remove("no"); void el.offsetWidth; el.classList.add("no");
     setTimeout(function () { el.classList.remove("no"); }, 500);
   }
@@ -121,6 +123,7 @@
     el.classList.add("placed"); el.setAttribute("aria-pressed", "false"); el.disabled = true;
     into.appendChild(el); U.sfx.right();
     state.done += 1; growth();
+    document.dispatchEvent(new CustomEvent("lv-step"));
     if (state.done >= state.need) setTimeout(levelDone, 650);
   }
 
@@ -198,6 +201,7 @@
     if (L.type === "order" && order.every(function (o, j) { return o.i === j; }) && order.length > 1) order.reverse();
     order.forEach(function (o) { pool.appendChild(tile(o.it, o.i)); });
     hud(); growth();
+    document.dispatchEvent(new CustomEvent("lv-begin", { detail: { k: k } }));
   }
 
   function levelDone() {
@@ -206,8 +210,9 @@
     state.stars[state.lv] = st;
     if (L.type === "choose") document.querySelectorAll(".pool .tile").forEach(function (t) { t.classList.add("spent"); });
     hud(); U.sfx.win();
+    document.dispatchEvent(new CustomEvent("lv-done", { detail: { k: state.lv, stars: st } }));
     var last = state.lv === total - 1;
-    if (last) return finish();
+    if (last) { if (window.JOURNEY) window.JOURNEY.finish(); return finish(); }
     var ov = U.el("div", "overlay"), dlg = U.el("div", "dialog");
     dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "lv-done");
     var h = U.el("h2", "", "أنهيت المرحلة " + U.ar(state.lv + 1) + "!"); h.id = "lv-done";
@@ -218,7 +223,7 @@
     ov.appendChild(dlg); document.body.appendChild(ov);
     if (st === 3) U.confetti(1600);
     btn.focus();
-    btn.addEventListener("click", function () { ov.remove(); begin(state.lv + 1); window.scrollTo(0, 0); });
+    btn.addEventListener("click", function () { ov.remove(); var nx = state.lv + 1; window.scrollTo(0, 0); if (window.JOURNEY) window.JOURNEY.jump(nx, function () { begin(nx); }); else begin(nx); });
   }
 
   function finish() {

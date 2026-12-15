@@ -1,0 +1,74 @@
+/* «رحلة نجمة» (path 1 game): space behind the game, Najma's train on a rail, fuel tank, warp banner, light experiment */
+body.journey { background: #05071a; padding-bottom: 150px; }
+body.journey .cosmos { position: fixed; inset: 0; z-index: -1; display: block; }
+body.journey .deco { display: none; }
+body.journey .wrap { position: relative; z-index: 1; }
+body.journey .top { background: rgba(10,16,40,.7); color: #fff; border-radius: 18px; padding: 6px 12px; backdrop-filter: blur(8px); }
+body.journey .top .brand { color: #fff; }
+body.journey #intro .hero .h1, body.journey #intro .hero .lead, body.journey #intro .kicker { color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+body.journey #intro .hero .emoji.big { background: radial-gradient(circle, #fff7c2 0%, #fdba74 60%, #f97316 100%); box-shadow: 0 0 40px rgba(253,186,116,.7); }
+body.journey .hud { background: rgba(255,255,255,.96); }
+body.journey .level { background: rgba(255,255,255,.97); box-shadow: 0 10px 40px rgba(0,0,0,.45), 0 0 0 3px rgba(255,210,138,.35); }
+body.journey.warping .wrap { opacity: .0; transform: scale(.96); transition: opacity .35s, transform .35s; }
+body.journey .wrap { transition: opacity .45s .1s, transform .45s .1s; }
+
+/* the rail at the bottom */
+.j-rail { position: fixed; z-index: 5; inset-inline: 0; bottom: 0; height: 116px; pointer-events: none;
+  background: linear-gradient(to top, rgba(5,7,26,.95), rgba(5,7,26,.0)); }
+.j-track { position: absolute; inset-inline: 0; bottom: 22px; height: 16px;
+  background: repeating-linear-gradient(90deg, #7c4a2d 0 10px, transparent 10px 40px); background-position-x: var(--shift, 0px);
+  border-top: 4px solid #cbd5e1; border-bottom: 4px solid #94a3b8; }
+.j-train { --x: 0; position: absolute; bottom: 32px; right: calc(4% + (var(--x) * 0.7%)); width: 118px; transition: right 1s cubic-bezier(.2,.8,.2,1); }
+.j-train img { width: 100%; display: block; transform: scaleX(-1); filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); animation: chug .5s ease-in-out infinite alternate; }
+@keyframes chug { to { transform: scaleX(-1) translateY(-3px) rotate(.6deg); } }
+.j-train.boost img { animation: boost .7s ease; }
+@keyframes boost { 40% { transform: scaleX(-1) translateY(-14px) scale(1.08); } }
+.j-train.shake img { animation: tshake .5s; }
+@keyframes tshake { 20%, 60% { transform: scaleX(-1) translateX(-6px); } 40%, 80% { transform: scaleX(-1) translateX(6px); } }
+.j-train.arrive { right: 80%; }
+.j-smoke { position: absolute; top: -6px; right: 28px; width: 18px; height: 18px; border-radius: 50%; background: rgba(226,232,240,.75); animation: puff 1.6s linear infinite; }
+.j-smoke.s2 { animation-delay: .8s; }
+@keyframes puff { from { transform: translate(0,0) scale(.6); opacity: .8; } to { transform: translate(30px,-46px) scale(2.2); opacity: 0; } }
+.j-fuel { position: absolute; bottom: 52px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(10,16,40,.85); color: #fff; font-family: var(--head); font-weight: 700; font-size: 15px; border: 1px solid rgba(255,210,138,.5); }
+.j-fuel-bar { width: 110px; height: 12px; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; }
+.j-fuel-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #facc15, #f97316); transition: width .8s ease; }
+.j-stops { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.j-stop { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--head); font-weight: 700; font-size: 13px;
+  background: rgba(10,16,40,.85); color: #cbd5e1; border: 2px solid #475569; }
+.j-stop.done { background: #16a34a; border-color: #86efac; color: #fff; }
+.j-stop.now { background: #f97316; border-color: #fed7aa; color: #fff; box-shadow: 0 0 12px rgba(249,115,22,.8); }
+
+/* the line of the station at the top */
+.j-sign { position: fixed; z-index: 6; top: 64px; left: 50%; transform: translate(-50%, -140%); margin: 0; max-width: min(92vw, 640px); padding: 10px 18px; border-radius: 16px;
+  background: rgba(10,16,40,.9); color: #fff; font-weight: 700; font-size: 16px; text-align: center; border: 1px solid rgba(255,210,138,.6); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.j-sign.show { transform: translate(-50%, 0); }
+.j-sign:not(.show) { transform: translate(-50%, -260%); }
+
+/* the warp banner between levels */
+.j-banner { position: fixed; z-index: 20; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; pointer-events: none; }
+.j-banner.go { animation: bnr 2.3s ease both; }
+@keyframes bnr { 0% { opacity: 0; transform: scale(.8); } 18%, 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.15); } }
+.j-b-k { margin: 0; font-weight: 700; font-size: 18px; color: #fed7aa; }
+.j-b-t { margin: 6px 0; font-family: var(--head); font-size: clamp(38px, 9vw, 64px); text-shadow: 0 0 30px rgba(249,115,22,.8), 0 4px 0 #9a3412; }
+.j-b-l { margin: 0; font-weight: 700; font-size: 20px; }
+
+/* level 1: the light experiment */
+.j-lab { display: grid; gap: 6px; justify-items: center; margin: 0 0 12px; padding: 10px; border-radius: 16px; background: #0f1733; }
+.j-lab-btn { background: #f59e0b; color: #1f2937; }
+.j-lab-note { margin: 0; color: #fde68a; font-weight: 700; font-size: 15px; text-align: center; }
+#board { transition: background .4s; border-radius: 18px; }
+#board.lights-off { background: #070b1f; padding: 8px; }
+#board.lights-off .pool, #board.lights-off .bin { background: #0f1733; }
+#board.lights-off .bin h3 { color: #fff; }
+#board.lights-off .tile { box-shadow: 0 0 18px 4px rgba(253,224,71,.85); border-color: #fde047; }
+#board.lights-off .tile.reflects { filter: grayscale(1) brightness(.28); box-shadow: none; border-color: #334155; }
+@media (prefers-reduced-motion: reduce) { .j-train img, .j-smoke { animation: none; } }
+@media (max-width: 600px) {
+  body.journey { padding-bottom: 130px; }
+  .j-rail { height: 96px; }
+  .j-train { width: 80px; bottom: 30px; }
+  .j-fuel { bottom: 46px; font-size: 13px; padding: 4px 10px; }
+  .j-fuel-bar { width: 70px; }
+  .j-sign { font-size: 14px; }
+}

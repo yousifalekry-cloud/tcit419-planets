@@ -1,0 +1,24 @@
+/* «رصيف القطار الفضائي»: dark glass heads-up layer over the space scene (tour360) */
+body.space { background: #070b1f; }
+body.space .tour-top { background: rgba(10, 16, 40, .72); color: #fff; box-shadow: 0 1px 0 rgba(255,210,138,.25); backdrop-filter: blur(8px); }
+body.space .tour-top .brand { color: #fff; }
+body.space .count { background: #f97316; color: #fff; }
+body.space .radar .r-bg { fill: rgba(10,16,40,.8); stroke: rgba(255,210,138,.6); }
+body.space .radar .r-cone { fill: rgba(255,179,71,.35); }
+body.space .radar .r-me { fill: #fff; }
+body.space .radar .dot { stroke: #0a1028; }
+body.space .hint { background: rgba(10,16,40,.86); color: #fff; border: 1px solid rgba(255,210,138,.5); backdrop-filter: blur(6px); }
+body.space .dock { background: rgba(10,16,40,.78); backdrop-filter: blur(8px); box-shadow: 0 -2px 18px rgba(0,0,0,.4); }
+body.space .chip { background: #111a3a; color: #fff; }
+body.space .chip.done { background: #14361f; }
+body.space .loading { background: radial-gradient(ellipse at 50% 40%, #1b1446, #070b1f 70%); color: #fff; }
+body.space .loading .spinner { border-color: rgba(255,255,255,.15); border-top-color: #f97316; }
+body.space .intro { background: radial-gradient(ellipse at 50% 30%, #241a5c 0%, #0b1030 55%, #04060f 100%); }
+body.space .intro::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 40% 80%, #fde68a, transparent), radial-gradient(1px 1px at 85% 65%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 10% 75%, #bae6fd, transparent), radial-gradient(1px 1px at 55% 45%, #fff, transparent);
+  background-size: 300px 300px; animation: twinkle 6s linear infinite; opacity: .9; }
+@keyframes twinkle { 50% { opacity: .55; } }
+body.space .intro .dialog { position: relative; }
+.dialog .look { margin: 4px 0 2px; padding: 8px 12px; border-radius: 12px; background: #fff7ed; color: #9a3412; font-weight: 700; font-size: 16px; line-height: 1.5; border: 1px dashed #fb923c; }
