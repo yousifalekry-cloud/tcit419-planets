@@ -26,7 +26,7 @@
   var g = cv.getContext("2d");
   var rail = U.el("div", "j-rail"); rail.setAttribute("aria-hidden", "true");
   rail.innerHTML = '<div class="j-track"></div><div class="j-train"><img alt="" src="img/najma_hello.webp"><span class="j-smoke"></span><span class="j-smoke s2"></span></div>' +
-    '<div class="j-fuel"><span class="j-fuel-ico">⛽</span><span class="j-fuel-bar"><i></i></span><b class="j-fuel-n">٠٪</b></div>' +
+    '<div class="j-fuel"><span class="j-fuel-ico">⛽</span><span class="j-fuel-bar"><i></i></span><b class="j-fuel-n">فارغ</b></div>' +
     '<div class="j-stops"></div>';
   document.body.appendChild(rail);
   var train = rail.querySelector(".j-train"), trainImg = train.querySelector("img"), fuelBar = rail.querySelector(".j-fuel-bar i"), fuelN = rail.querySelector(".j-fuel-n");
@@ -128,7 +128,7 @@
   function fuel() {
     var G = window.GAME || {}, total = STATIONS.length;
     var frac = Math.min(1, ((G.lv || 0) + (G.need ? (G.done || 0) / G.need : 0)) / total);
-    fuelBar.style.width = Math.round(frac * 100) + "%"; fuelN.textContent = U.ar(Math.round(frac * 100)) + "٪";
+    fuelBar.style.width = Math.round(frac * 100) + "%"; fuelN.textContent = frac > 0 ? U.ar(Math.round(frac * 100)) + "٪" : "فارغ";
     Array.prototype.forEach.call(stops.children, function (d, i) { d.className = "j-stop" + (i < (G.lv || 0) ? " done" : i === (G.lv || 0) ? " now" : ""); });
     train.style.setProperty("--x", (frac * 100).toFixed(1));
   }
