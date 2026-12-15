@@ -417,9 +417,9 @@ window.SITE = {
    ],
    "page": "المسار الأول: محطة الانطلاق",
    "activity": {
-    "title": "شغّل محرك نجمة",
+    "title": "رحلة نجمة: شغّل محرك نجمة",
     "tech": "game",
-    "tech_label": "التلعيب (Gamification)",
+    "tech_label": "التلعيب الغامر (Gamification): رحلة فضائية بالقطار",
     "levels": [
      {
       "type": "sort",
@@ -579,9 +579,9 @@ window.SITE = {
    ],
    "page": "المسار الثاني: محطة المهارات",
    "activity": {
-    "title": "جولة رصيف القطار 360",
+    "title": "رصيف القطار الفضائي 360",
     "tech": "tour360",
-    "tech_label": "جولة 360 تفاعلية",
+    "tech_label": "جولة 360 غامرة بمشاهد ثلاثية الأبعاد حيّة",
     "stations": [
      {
       "options": [
@@ -673,7 +673,7 @@ window.SITE = {
    "activity": {
     "title": "مرصد العمالقة",
     "tech": "webar",
-    "tech_label": "الواقع المعزز (WebAR)"
+    "tech_label": "الواقع المعزز (WebAR) ومرصد ثلاثي الأبعاد"
    }
   }
  ],
