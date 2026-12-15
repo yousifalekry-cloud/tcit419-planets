@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مرصد العمالقة</title>
+<meta name="description" content="مرصد العمالقة: انظر بالمقراب إلى الكواكب الثمانية، وصنّفها بنفسك، واكتشف أكبرها وصاحب الحلقات، وضعه على طاولتك بالواقع المعزز">
+<meta name="theme-color" content="#060a1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" data-fonts href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="observatory.css">
+</head>
+<body class="obs">
+<div id="scene-host" aria-hidden="true"></div>
+<div class="scope" id="scope" aria-hidden="true"></div>
+
+<header class="o-top">
+  <p class="brand" data-brand></p>
+  <p class="o-count" id="count" aria-live="polite"></p>
+  <button class="icon-btn" id="mute" type="button"></button>
+</header>
+
+<aside class="log" id="log" hidden aria-label="سجل المستكشف">
+  <h2>📓 سجل المستكشف</h2>
+  <ol>
+    <li id="m1"><span class="ck" aria-hidden="true"></span><span>صنّف الكواكب الصخرية <b id="m1n">٠ من ٤</b></span></li>
+    <li id="m2"><span class="ck" aria-hidden="true"></span><span>صنّف العمالقة الغازية <b id="m2n">٠ من ٤</b></span></li>
+    <li id="m3"><span class="ck" aria-hidden="true"></span><span>اعثر على أكبر كوكب</span></li>
+    <li id="m4"><span class="ck" aria-hidden="true"></span><span>اعثر على صاحب الحلقات</span></li>
+  </ol>
+</aside>
+
+<p class="o-hint" id="hint" hidden></p>
+<nav class="o-dock" id="dock" hidden aria-label="الكواكب"></nav>
+<div class="loading" id="loading" hidden><span class="spinner" aria-hidden="true"></span><span>نفتح قبة المرصد…</span></div>
+
+<!-- the planet card (HTML, so Arabic renders) -->
+<section class="card-p" id="card" hidden role="dialog" aria-modal="false" aria-labelledby="c-name">
+  <button class="c-close" id="c-close" type="button" aria-label="أغلق المقراب">✕</button>
+  <p class="c-order" id="c-order"></p>
+  <h2 id="c-name"></h2>
+  <p class="c-see" id="c-see"></p>
+  <div class="c-q" id="c-q">
+    <p class="c-ask">ممّ يتكوّن هذا الكوكب في رأيك؟</p>
+    <div class="c-btns">
+      <button class="btn c-rock" type="button" data-t="rock">🪨 صخري</button>
+      <button class="btn c-gas" type="button" data-t="gas">☁️ غازي</button>
+    </div>
+  </div>
+  <p class="fb" id="c-fb" hidden aria-live="polite"></p>
+  <div class="c-more" id="c-more" hidden>
+    <div class="c-btns">
+      <button class="btn ghost" id="c-big" type="button">🏆 هذا أكبر الكواكب!</button>
+      <button class="btn ghost" id="c-ring" type="button">💍 له حلقات واضحة!</button>
+    </div>
+    <div class="c-btns">
+      <button class="btn ghost" id="c-cmp" type="button" aria-pressed="false">🌍 قارنه بالأرض</button>
+      <button class="btn" id="c-ar" type="button">📱 ضعه على طاولتك</button>
+    </div>
+  </div>
+</section>
+
+<!-- WebAR: the planet on the table (model-viewer: WebXR / Scene Viewer / Quick Look) -->
+<div class="overlay ar-ov" id="ar" hidden>
+  <div class="dialog ar-dlg" role="dialog" aria-modal="true" aria-labelledby="ar-t">
+    <h2 id="ar-t"></h2>
+    <div class="ar-box" id="ar-box"></div>
+    <p class="ar-note" id="ar-note">على الجوال: اضغط زر الواقع المعزز داخل الإطار، ثم وجّه الكاميرا إلى الطاولة. على الحاسوب: أدِر الكوكب بالفأرة.</p>
+    <button class="btn block ghost" id="ar-close" type="button">ارجع إلى المرصد</button>
+  </div>
+</div>
+
+<!-- intro -->
+<div class="overlay intro" id="intro">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="i-title">
+    <span class="emoji big" aria-hidden="true">🔭</span>
+    <p class="kicker dark" id="i-kicker"></p>
+    <h1 id="i-title">مرصد العمالقة</h1>
+    <p>أنت في قبة مرصد فضائي، وحولك الشمس والكواكب الثمانية بترتيبها. عندك مقراب يقرّب البعيد!</p>
+    <ol class="how">
+      <li>التفت حولك: اسحب الشاشة أو حرّك الجوال.</li>
+      <li>اضغط على كوكب، فيقرّبه المقراب. راقبه وصنّفه بنفسك: صخري أم غازي؟</li>
+      <li>أكمل المهمات الأربع في «سجل المستكشف»، وضع كوكبًا على طاولتك بالواقع المعزز.</li>
+    </ol>
+    <button class="btn block" id="go" type="button">افتح القبة <span class="arrow" aria-hidden="true">←</span></button>
+  </div>
+</div>
+
+<noscript><p class="noscript">يحتاج المرصد إلى تشغيل JavaScript في المتصفح.</p></noscript>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="observatory.js"></script>
+</body>
+</html>
