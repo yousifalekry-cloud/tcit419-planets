@@ -177,6 +177,7 @@
       cv.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; drag = 0; });
       cv.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType === "touch") drag = Math.max(drag, Math.hypot(e.clientX - sx, e.clientY - sy)); });
       hint("اسحب الشاشة لتلتفت، ثم اضغط على كوكب ليقرّبه المقراب.", 7000);
+      U.say("voice/p3-intro.mp3"); /* Raed, AI voice (tools/activity_voice.py) */
       dock(); log();
     });
   }
@@ -206,6 +207,7 @@
     $("c-q").hidden = !!done; $("c-more").hidden = !done;
     var fb = $("c-fb"); fb.hidden = !done; fb.className = "fb good"; if (done) fb.textContent = (p.t === "rock" ? "صخري 🪨 · " : "غازي ☁️ · ") + p.fact;
     moreBtns();
+    U.say("voice/p3-" + (done ? "fact-" : "see-") + p.id + ".mp3");
     $("card").hidden = false; $("card").focus && $("card").focus();
   }
   function closeCard() { $("card").hidden = true; zoomTo = FOV; showCompare(false); cur = -1; }
@@ -220,6 +222,7 @@
         st.cls[p.id] = p.t; save(); U.sfx.right();
         fb.className = "fb good"; fb.textContent = "أحسنت! " + (p.t === "rock" ? "سطحه صلب، فهو كوكب صخري. " : "هو كرة ضخمة من الغاز بلا سطح صلب، فهو عملاق غازي. ") + p.fact;
         $("c-q").hidden = true; $("c-more").hidden = false; moreBtns();
+        U.say("voice/p3-fact-" + p.id + ".mp3");
         var c = ents[cur] && ents[cur].components.planet; if (c) c.redraw();
         log();
       } else {
@@ -307,6 +310,7 @@
   function hint(t, ms) { var h = $("hint"); h.textContent = t; h.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { h.hidden = true; }, ms || 4500); }
   function finish() {
     closeCard();
+    U.say("voice/p3-end.mp3");
     var ov = U.el("div", "overlay"), dlg = U.el("div", "dialog");
     dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "end-t");
     var em = U.el("span", "emoji big", "🏅"); em.setAttribute("aria-hidden", "true");

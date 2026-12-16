@@ -213,6 +213,7 @@
     });
     host.appendChild(scene);
     scene.addEventListener("loaded", function () {
+      U.say("voice/p2-intro.mp3");
       $("loading").hidden = true;
       state.mode = "3d";
       $("radar").hidden = false; $("dock").hidden = false; $("hint").hidden = false;
@@ -608,7 +609,7 @@
       closeBtn.textContent = "متابعة"; closeBtn.className = "btn block";
     }
     dlg.tabIndex = -1; dlg.style.outline = "none"; dlg.focus();
-    if (s.audio && s.audio.stem) U.say(s.audio.stem);
+    U.say(s.audio && s.audio.stem ? s.audio.stem : "voice/p2-s" + k + ".mp3"); /* Raed reads what to watch (tools/activity_voice.py) */
     function answer(i, b) {
       var ok = i === s.answer;
       fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
@@ -645,6 +646,7 @@
 
   function finish() {
     state.finished = true;
+    U.say("voice/p2-end.mp3");
     try { localStorage.setItem("tour360-done-" + P.n, "1"); } catch (e) { /* storage blocked */ }
     var ov = U.el("div", "overlay"), dlg = U.el("div", "dialog");
     dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "end-t");
