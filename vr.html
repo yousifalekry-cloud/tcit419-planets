@@ -2,63 +2,72 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رحلة نجمة ثلاثية الأبعاد</title>
-<meta name="description" content="لعبة ثلاثية الأبعاد بالواقع الافتراضي: اركب قطار نجمة في الفضاء وأنجز مهمة في كل محطة">
-<meta name="theme-color" content="#050816">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>رائد الفضاء: مهمة إنقاذ الكواكب</title>
+<meta name="description" content="لعبة مغامرات ثلاثية الأبعاد (واقع افتراضي) للمسار الأول: يقود التلميذ رائد الفضاء «رائد» في ثماني مهمات على كواكب المجموعة الشمسية بترتيبها، ويجمع بلورات المعرفة، ويشغّل الأجهزة، ويحل التحديات، ليصلح خريطة النظام الشمسي.">
+<meta name="theme-color" content="#030716">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" data-fonts href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap">
-<link rel="stylesheet" href="common.css">
-<link rel="stylesheet" href="tour360.css">
-<link rel="stylesheet" href="space.css">
-<style>
-  .vr-hud { position: fixed; inset: 10px 10px auto 10px; z-index: 20; display: flex; gap: 8px; align-items: center; justify-content: space-between; pointer-events: none; }
-  .vr-hud > * { pointer-events: auto; }
-  .pill { background: rgba(10, 16, 40, .78); color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px; display: flex; gap: 8px; align-items: center; }
-  .fuel { width: 120px; height: 12px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
-  .fuel i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #facc15); transition: width .6s; }
-  .vr-say { position: fixed; z-index: 20; inset: auto 10px 12px 10px; margin: 0 auto; max-width: 640px; background: rgba(10,16,40,.86); color: #fff; border: 2px solid rgba(255,210,138,.8); border-radius: 18px; padding: 10px 14px; font-size: 17px; line-height: 1.6; text-align: center; }
-  .vr-say b { color: #ffd28a; }
-  .vr-say.good { border-color: #4ade80; } .vr-say.bad { border-color: #f87171; }
-  .end-stars { font-size: 34px; letter-spacing: 4px; }
-  .joy { position: fixed; z-index: 21; left: 18px; bottom: 90px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35); touch-action: none; display: grid; place-items: center; }
-  .joy i { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,210,138,.9); box-shadow: 0 3px 10px rgba(0,0,0,.4); }
-  @media (hover: hover) and (pointer: fine) { .joy { opacity: .75; } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=Tajawal:wght@500;700;800&amp;display=swap">
+<link rel="stylesheet" href="ranger/ranger.css">
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body class="tour">
-<div id="scene-host" aria-hidden="true"></div>
+<body>
+<canvas id="gl" aria-label="عالم اللعبة ثلاثي الأبعاد"></canvas>
+<div class="warp" id="warp" aria-hidden="true"><p id="warp-t"></p></div>
+<div class="letter" id="letter" hidden><p id="sub" aria-live="polite"></p><button type="button" id="skip">تخطَّ ⏭</button></div>
 
-<header class="vr-hud" id="hud" hidden>
-  <p class="pill" id="h-stage">المناطق ٠ من ٦</p>
-  <p class="pill">⛽ <span class="fuel"><i id="h-fuel"></i></span></p>
-  <p class="pill">⭐ <span id="h-stars">٠</span></p>
-  <button class="icon-btn" id="mute" type="button"></button>
+<!-- main menu -->
+<section class="menu" id="menu" hidden>
+  <div class="logo"><p class="en">SPACE RANGER · THE LOST PLANETS</p><h1>رائد الفضاء<span>مهمة إنقاذ الكواكب</span></h1></div>
+  <nav class="mbtns" aria-label="القائمة الرئيسية">
+    <button type="button" class="mb main" id="m-start">🚀 ابدأ المغامرة</button>
+    <button type="button" class="mb" id="m-map">🗺️ خريطة الكواكب</button>
+    <button type="button" class="mb" id="m-lab">🧪 مختبر المعرفة</button>
+    <button type="button" class="mb" id="m-badges">🏅 الإنجازات</button>
+    <button type="button" class="mb" id="m-set">⚙️ إعدادات اللعبة</button>
+    <button type="button" class="mb vr" id="m-vr" hidden>🥽 العب بنظارة الواقع الافتراضي</button>
+  </nav>
+  <p class="mfoot">المسار الأول · محطة الانطلاق · قطار الكواكب</p>
+</section>
+
+<!-- in-game HUD -->
+<header class="hud" id="hud" hidden>
+  <p class="hb"><span aria-hidden="true">⚡</span><b id="en">0</b><small>طاقة النجوم</small></p>
+  <p class="hb"><span aria-hidden="true">💎</span><b id="cr">0</b><small>بلورات</small></p>
+  <span class="sp"></span>
+  <button type="button" class="hi" id="h-map" aria-label="خريطة الكواكب">🗺️</button>
+  <button type="button" class="hi" id="h-badges" aria-label="الإنجازات">🏅</button>
+  <button type="button" class="hi" id="mute" aria-label="الصوت">🔊</button>
+  <button type="button" class="hi" id="h-pause" aria-label="إيقاف مؤقت">⏸</button>
 </header>
-<div class="joy" id="joy" hidden aria-hidden="true"><i></i></div>
-<p class="vr-say" id="say" hidden aria-live="polite"></p>
-<div class="loading" id="loading" hidden><span class="spinner" aria-hidden="true"></span><span>نجهّز القطار…</span></div>
-
-<div class="overlay intro" id="intro">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="i-title">
-    <span class="emoji big" aria-hidden="true">🚂</span>
-    <p class="kicker dark" id="i-kicker">المسار الأول · محطة الانطلاق</p>
-    <h1 id="i-title">رحلة نجمة ثلاثية الأبعاد</h1>
-    <p>أنت <b>رائد</b>، رائد فضاء صغير على كوكب قطار نجمة. امشِ في العالم وزُر <b>ست مناطق</b>، وفي كل منطقة مهمة. أنجزها كلها ليمتلئ خزان الوقود وينطلق القطار!</p>
-    <ol class="how">
-      <li>امشِ بالأسهم أو بالدائرة في أسفل الشاشة، أو اضغط على الأرض. اسحب الشاشة لتلتفت.</li>
-      <li>اتبع السهم الأصفر، وادخل الدائرة المضيئة في كل منطقة لتبدأ المهمة.</li>
-      <li>المس البطاقة الصحيحة (في التصنيف: البطاقة ثم العربة). والمس المرشد ليعيد لك المهمة.</li>
-    </ol>
-    <button class="btn block" id="go" type="button">ابدأ المغامرة <span class="arrow" aria-hidden="true">←</span></button>
-    <p class="note" style="margin-top:8px;font-size:14px">لا تعمل اللعبة على جهازك؟ <a href="game.html?path=1">العب النسخة البسيطة</a></p>
+<aside class="track" id="track" hidden aria-live="polite"><h3 id="tr-h"></h3><ul id="tr-l"></ul></aside>
+<div class="say" id="say" hidden aria-live="polite"><img id="say-i" src="img/raed_hello.webp" alt=""><p><b>رائد</b><span id="say-t"></span></p></div>
+<div class="prompt" id="prompt" hidden></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="touch" id="touch" hidden>
+  <div class="joy" id="joy" aria-label="عصا التحكم"><i></i></div>
+  <div class="tbtn">
+    <button type="button" id="b-run" aria-label="ركض">🏃</button>
+    <button type="button" id="b-jump" aria-label="قفز">⤴</button>
+    <button type="button" id="b-act" aria-label="تفاعل">✋</button>
   </div>
 </div>
+<button type="button" class="scanbtn" id="scanbtn" hidden><i></i><span>📡 اضغط مطولًا للمسح</span></button>
+<div class="ov" id="ov" hidden></div>
 
-<noscript><p class="noscript">تحتاج اللعبة إلى تشغيل JavaScript في المتصفح.</p></noscript>
-<script src="data.js"></script>
-<script src="common.js"></script>
-<script src="vr.js"></script>
+<!-- first screen (also unlocks the sound) -->
+<section class="boot" id="boot">
+  <img src="img/raed_hello.webp" alt="رائد الفضاء">
+  <p class="en">SPACE RANGER</p>
+  <h1>رائد الفضاء: مهمة إنقاذ الكواكب</h1>
+  <p>مغامرة ثلاثية الأبعاد: امشِ واقفز واستكشف الكواكب الثمانية مع رائد، وأصلح خريطة النظام الشمسي.</p>
+  <button type="button" id="go" disabled>🚀 ادخل اللعبة</button>
+  <p class="loadline" id="loadline">جارٍ تجهيز العالم…</p>
+  <p class="nogl">جهازك لا يدعم الرسوم ثلاثية الأبعاد؟ <a href="game.html?path=1">العب «رحلة نجمة» ثنائية الأبعاد</a></p>
+</section>
+<noscript><p class="nojs">تحتاج هذه اللعبة إلى تفعيل JavaScript.</p></noscript>
+<script src="ranger/data.js"></script>
+<script type="module" src="ranger/game.js"></script>
 </body>
 </html>
