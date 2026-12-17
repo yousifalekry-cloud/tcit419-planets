@@ -3,94 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مرصد العمالقة</title>
-<meta name="description" content="مرصد العمالقة: انظر بالمقراب إلى الكواكب الثمانية، وصنّفها بنفسك، واكتشف أكبرها وصاحب الحلقات، وضعه على طاولتك بالواقع المعزز">
-<meta name="theme-color" content="#060a1c">
+<title>مرصد العمالقة · المحطة الفضائية</title>
+<meta name="description" content="مرصد العمالقة، المحطة الفضائية: رحلة غامرة يستكشف فيها التلميذ الكواكب الثمانية بترتيبها من الشمس، ويصنّفها صخرية أو غازية، ويحل تحديات، ويضع النظام الشمسي في غرفته بالواقع المعزز (WebAR)">
+<meta name="theme-color" content="#03061a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" data-fonts href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap">
 <link rel="stylesheet" href="common.css">
 <link rel="stylesheet" href="observatory.css">
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body class="obs">
-<div id="scene-host" aria-hidden="true"></div>
-<div class="scope" id="scope" aria-hidden="true"></div>
+<body class="st">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="flash" id="flash" aria-hidden="true"></div>
 
-<header class="o-top">
+<!-- top bar: path, stars, mission progress, music, sound -->
+<header class="hud" id="hud" hidden>
   <p class="brand" data-brand></p>
-  <p class="o-count" id="count" aria-live="polite"></p>
-  <button class="icon-btn" id="mute" type="button"></button>
+  <p class="hud-stars" aria-live="polite"><span aria-hidden="true">⭐</span> <b id="stars">٠</b><span class="sr-only"> نجمة</span></p>
+  <div class="hud-prog" title="تقدّم المهمة"><span class="hud-bar"><i id="bar"></i></span><b id="prog"></b></div>
+  <button class="st-icon" id="music" type="button" aria-label="الموسيقى" aria-pressed="true">♫</button>
+  <button class="st-icon" id="mute" type="button"></button>
 </header>
 
-<aside class="log" id="log" hidden aria-label="سجل المستكشف">
-  <h2>📓 سجل المستكشف</h2>
-  <ol>
-    <li id="m1"><span class="ck" aria-hidden="true"></span><span>صنّف الكواكب الصخرية <b id="m1n">٠ من ٤</b></span></li>
-    <li id="m2"><span class="ck" aria-hidden="true"></span><span>صنّف العمالقة الغازية <b id="m2n">٠ من ٤</b></span></li>
-    <li id="m3"><span class="ck" aria-hidden="true"></span><span>اعثر على أكبر كوكب</span></li>
-    <li id="m4"><span class="ck" aria-hidden="true"></span><span>اعثر على صاحب الحلقات</span></li>
-  </ol>
+<!-- the four rooms of the station -->
+<nav class="zones" id="zones" hidden aria-label="غرف المحطة">
+  <button type="button" data-z="cmd"><span aria-hidden="true">🛰️</span>القيادة</button>
+  <button type="button" data-z="planets"><span aria-hidden="true">🪐</span>الكواكب</button>
+  <button type="button" data-z="challenge"><span aria-hidden="true">🏆</span>التحديات</button>
+  <button type="button" data-z="ar"><span aria-hidden="true">📱</span>الواقع المعزز</button>
+</nav>
+
+<!-- Raed's radio messages -->
+<aside class="comm" id="comm" hidden aria-live="polite">
+  <img id="comm-img" src="img/raed_hello.webp" alt="رائد">
+  <div><b>رائد</b><p id="comm-t"></p></div>
+  <button class="comm-x" id="comm-x" type="button" aria-label="أخفِ الرسالة">✕</button>
 </aside>
 
-<p class="o-hint" id="hint" hidden></p>
-<nav class="o-dock" id="dock" hidden aria-label="الكواكب"></nav>
-<div class="loading" id="loading" hidden><span class="spinner" aria-hidden="true"></span><span>نفتح قبة المرصد…</span></div>
+<p class="zone-title" id="ztitle" hidden></p>
 
-<!-- the planet card (HTML, so Arabic renders) -->
-<section class="card-p" id="card" hidden role="dialog" aria-modal="false" aria-labelledby="c-name">
-  <button class="c-close" id="c-close" type="button" aria-label="أغلق المقراب">✕</button>
-  <p class="c-order" id="c-order"></p>
-  <h2 id="c-name"></h2>
-  <p class="c-see" id="c-see"></p>
-  <div class="c-q" id="c-q">
-    <p class="c-ask">ممّ يتكوّن هذا الكوكب في رأيك؟</p>
-    <div class="c-btns">
-      <button class="btn c-rock" type="button" data-t="rock">🪨 صخري</button>
-      <button class="btn c-gas" type="button" data-t="gas">☁️ غازي</button>
-    </div>
+<!-- A. command room: missions -->
+<section class="glass missions" id="missions" hidden aria-labelledby="m-h">
+  <h2 id="m-h">📋 مهمة المستكشف</h2>
+  <ol id="mlist"></ol>
+  <p class="tip">اضغط على كوكب في خريطة النظام الشمسي لتزوره.</p>
+</section>
+
+<!-- B. planet room: the eight planets (also a way in for small screens) -->
+<nav class="dock" id="dock" hidden aria-label="الكواكب الثمانية بترتيبها من الشمس"></nav>
+
+<!-- planet card -->
+<section class="glass pinfo" id="pinfo" hidden role="dialog" aria-modal="false" aria-labelledby="pi-name">
+  <button class="x" id="pi-x" type="button" aria-label="أغلق وارجع إلى غرفة الكواكب">✕</button>
+  <p class="pi-order" id="pi-order"></p>
+  <h2><span id="pi-name"></span> <small id="pi-en" lang="en" dir="ltr"></small></h2>
+  <ul class="pi-rows">
+    <li class="r1"><b>📏 حجمه</b><span id="pi-size"></span><span class="sizebar" aria-hidden="true"><i class="e"></i><i class="p" id="pi-bar"></i></span></li>
+    <li class="r2"><b>🎨 لونه ومظهره</b><span id="pi-look"></span></li>
+    <li class="r3"><b>🔬 معلومة علمية</b><span id="pi-fact"></span></li>
+  </ul>
+  <div class="pi-q" id="pi-q">
+    <p>🔭 راقبه جيدًا: ممّ يتكوّن؟</p>
+    <div class="row"><button class="st-btn rock" type="button" data-t="rock">🪨 صخري</button><button class="st-btn gas" type="button" data-t="gas">☁️ غازي</button></div>
   </div>
-  <p class="fb" id="c-fb" hidden aria-live="polite"></p>
-  <div class="c-more" id="c-more" hidden>
-    <div class="c-btns">
-      <button class="btn ghost" id="c-big" type="button">🏆 هذا أكبر الكواكب!</button>
-      <button class="btn ghost" id="c-ring" type="button">💍 له حلقات واضحة!</button>
-    </div>
-    <div class="c-btns">
-      <button class="btn ghost" id="c-cmp" type="button" aria-pressed="false">🌍 قارنه بالأرض</button>
-      <button class="btn" id="c-ar" type="button">📱 ضعه على طاولتك</button>
-    </div>
+  <p class="fb" id="pi-fb" hidden></p>
+  <p class="pi-fun" id="pi-fun" hidden></p>
+  <div class="row wrap" id="pi-more">
+    <button class="st-btn ghost" id="pi-big" type="button">🏆 هذا أكبر الكواكب!</button>
+    <button class="st-btn ghost" id="pi-ring" type="button">💍 له حلقات واضحة!</button>
+    <button class="st-btn ghost" id="pi-cmp" type="button" aria-pressed="false">🌍 قارنه بالأرض</button>
+    <button class="st-btn ghost" id="pi-say" type="button">🔊 استمع</button>
+    <button class="st-btn" id="pi-ar" type="button">📱 ضعه على طاولتك</button>
+  </div>
+  <p class="tip" id="pi-tip">أدِر الكوكب بإصبعك أو بالفأرة، وكبّره وصغّره.</p>
+</section>
+
+<!-- C. challenge room -->
+<section class="glass gates" id="gates" hidden aria-labelledby="g-h">
+  <h2 id="g-h">🏆 غرفة التحديات</h2>
+  <div class="gate-list">
+    <button type="button" class="gate" data-c="order"><span class="gi" aria-hidden="true">🚂</span><b>رتّب الكواكب</b><small>من الأقرب إلى الأبعد عن الشمس</small><i class="gs"></i></button>
+    <button type="button" class="gate" data-c="sort"><span class="gi" aria-hidden="true">🪨☁️</span><b>صنّف الكواكب</b><small>صخرية أم عمالقة غازية؟</small><i class="gs"></i></button>
+    <button type="button" class="gate" data-c="quiz"><span class="gi" aria-hidden="true">❓</span><b>اختبار العمالقة</b><small>خمسة أسئلة قصيرة</small><i class="gs"></i></button>
   </div>
 </section>
 
-<!-- WebAR: the planet on the table (model-viewer: WebXR / Scene Viewer / Quick Look) -->
-<div class="overlay ar-ov" id="ar" hidden>
-  <div class="dialog ar-dlg" role="dialog" aria-modal="true" aria-labelledby="ar-t">
-    <h2 id="ar-t"></h2>
-    <div class="ar-box" id="ar-box"></div>
-    <p class="ar-note" id="ar-note">على الجوال: اضغط زر الواقع المعزز داخل الإطار، ثم وجّه الكاميرا إلى الطاولة. على الحاسوب: أدِر الكوكب بالفأرة.</p>
-    <button class="btn block ghost" id="ar-close" type="button">ارجع إلى المرصد</button>
+<div class="st-ov" id="ch" hidden>
+  <div class="glass ch-box" role="dialog" aria-modal="true" aria-labelledby="ch-h">
+    <button class="x" id="ch-x" type="button" aria-label="أغلق التحدي">✕</button>
+    <h2 id="ch-h"></h2>
+    <p class="ch-ask" id="ch-ask"></p>
+    <div id="ch-body"></div>
+    <p class="fb" id="ch-fb" hidden aria-live="polite"></p>
   </div>
 </div>
 
-<!-- intro -->
-<div class="overlay intro" id="intro">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="i-title">
-    <span class="emoji big" aria-hidden="true">🔭</span>
-    <p class="kicker dark" id="i-kicker"></p>
-    <h1 id="i-title">مرصد العمالقة</h1>
-    <p>أنت في قبة مرصد فضائي، وحولك الشمس والكواكب الثمانية بترتيبها. عندك مقراب يقرّب البعيد!</p>
-    <ol class="how">
-      <li>التفت حولك: اسحب الشاشة أو حرّك الجوال.</li>
-      <li>اضغط على كوكب، فيقرّبه المقراب. راقبه وصنّفه بنفسك: صخري أم غازي؟</li>
-      <li>أكمل المهمات الأربع في «سجل المستكشف»، وضع كوكبًا على طاولتك بالواقع المعزز.</li>
-    </ol>
-    <button class="btn block" id="go" type="button">افتح القبة <span class="arrow" aria-hidden="true">←</span></button>
+<!-- D. the WebAR platform -->
+<section class="glass arpad" id="arpad" hidden aria-labelledby="a-h">
+  <h2 id="a-h">📱 منصة الواقع المعزز</h2>
+  <ol class="steps">
+    <li><span aria-hidden="true">👆</span>اضغط زر الانطلاق في الأسفل.</li>
+    <li><span aria-hidden="true">📷</span>اسمح للصفحة باستخدام الكاميرا.</li>
+    <li><span aria-hidden="true">📲</span>حرّك الجوال ببطء، ووجّهه إلى الأرض.</li>
+    <li><span aria-hidden="true">🪐</span>يظهر النظام الشمسي في غرفتك: اقترب منه، واضغط على كوكب لتعرفه.</li>
+  </ol>
+  <button class="st-btn big" id="ar-go" type="button">🚀 استكشف الكواكب بالواقع المعزز</button>
+  <p class="tip">على الحاسوب: يظهر النظام الشمسي ثلاثي الأبعاد، فأدِره بالفأرة. افتح الصفحة على الجوال لتراه في غرفتك.</p>
+</section>
+
+<!-- the AR viewer (model-viewer: WebXR on Android, Scene Viewer, Quick Look on iPhone) -->
+<div class="arview" id="arview" hidden role="dialog" aria-modal="true" aria-label="النظام الشمسي بالواقع المعزز"></div>
+
+<!-- opening scene -->
+<div class="intro" id="intro">
+  <div class="intro-card">
+    <img class="intro-raed" src="img/raed_hello.webp" alt="رائد، رائد الفضاء الصغير">
+    <p class="kicker" id="i-kicker"></p>
+    <h1>مرحبًا أيها المستكشف الصغير!</h1>
+    <p class="lead">هل أنت مستعد للانطلاق في رحلة مذهلة لاكتشاف كواكب مجموعتنا الشمسية؟</p>
+    <button class="st-btn big" id="go" type="button" disabled>🚀 ابدأ المهمة</button>
+    <button class="st-btn ghost" id="i-listen" type="button">🔊 استمع إلى رائد</button>
+    <p class="loadline" id="loadline"><span class="spin" aria-hidden="true"></span>نجهّز المحطة الفضائية…</p>
   </div>
 </div>
 
-<noscript><p class="noscript">يحتاج المرصد إلى تشغيل JavaScript في المتصفح.</p></noscript>
+<noscript><p class="noscript">تحتاج المحطة إلى تشغيل JavaScript في المتصفح.</p></noscript>
 <script src="data.js"></script>
 <script src="common.js"></script>
-<script src="observatory.js"></script>
+<script src="station-data.js"></script>
+<script type="module" src="observatory.js"></script>
 </body>
 </html>
